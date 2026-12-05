@@ -28,3 +28,18 @@ test('calculator route renders and returns a checked derivative', async ({ page 
   await expect(page.getByText(/verified result/i)).toBeVisible()
   await expect(page.getByText(/numeric derivative samples/i)).toBeVisible()
 })
+
+test('visual math lab supports four working experiments', async ({ page }) => {
+  await page.goto(pagePath('/lab'))
+  await expect(page.getByRole('heading', { name: /mathematics in motion/i })).toBeVisible()
+  await page.getByLabel('Function in x').fill('x^2')
+  await expect(page.getByText('Estimated slope')).toBeVisible()
+  await page.getByRole('button', { name: /integral accumulation/i }).click()
+  await expect(page.getByText('Midpoint sum')).toBeVisible()
+  await page.getByRole('button', { name: /series approximate/i }).click()
+  await expect(page.getByText('Absolute error')).toBeVisible()
+  await page.getByRole('button', { name: /surfaces explore/i }).click()
+  await expect(page.getByRole('img', { name: /rotatable three-dimensional/i })).toBeVisible()
+  await page.getByLabel('Surface', { exact: true }).selectOption('wave')
+  await expect(page.getByText('Sample point')).toBeVisible()
+})

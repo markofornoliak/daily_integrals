@@ -4,6 +4,7 @@ import { stripBasePath, withBasePath } from './basePath'
 
 export type Route =
   | { kind: 'home' }
+  | { kind: 'lab' }
   | { kind: 'play'; slug?: string; mode: 'daily' | 'archive' | 'endless' | 'timed' | 'duel' | 'review'; day?: string; topic?: string; seed?: number; tag?: string }
   | { kind: 'calculator'; operation?: string }
   | { kind: 'archive' }
@@ -17,6 +18,7 @@ export function parseRoute(location: Pick<Location, 'pathname' | 'search'>): Rou
   const parts = stripBasePath(location.pathname).split('/').filter(Boolean)
   const params = new URLSearchParams(location.search)
   if (parts.length === 0) return { kind: 'home' }
+  if (parts[0] === 'lab') return { kind: 'lab' }
   if (parts[0] === 'play') {
     const rawMode = params.get('mode')
     const mode = rawMode === 'archive' || rawMode === 'endless' || rawMode === 'timed' || rawMode === 'duel' || rawMode === 'review' ? rawMode : 'daily'

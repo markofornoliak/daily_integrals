@@ -7,6 +7,7 @@ import type { AppState } from './lib/storage'
 import { withBasePath } from './lib/basePath'
 import HomePage from './pages/HomePage'
 
+const LabPage = lazy(() => import('./pages/LabPage'))
 const ProblemPage = lazy(() => import('./pages/ProblemPage'))
 const CalculatorPage = lazy(() => import('./pages/CalculatorPage'))
 const ArchivePage = lazy(() => import('./pages/ArchivePage'))
@@ -18,7 +19,7 @@ const ComparePage = lazy(() => import('./pages/ComparePage'))
 function pageTitle(route: ReturnType<typeof parseRoute>): string {
   if (route.kind === 'play') return route.slug ? `${route.slug} · ORBIT` : 'A fresh puzzle · ORBIT'
   const titles: Record<string, string> = {
-    home: 'Daily calculus and math puzzles · ORBIT', calculator: 'Free calculus calculators · ORBIT', archive: 'Daily puzzle archive · ORBIT',
+    home: 'Daily calculus and math puzzles · ORBIT', lab: 'Visual Math Lab · ORBIT', calculator: 'Free calculus calculators · ORBIT', archive: 'Daily puzzle archive · ORBIT',
     techniques: 'Math technique map · ORBIT', review: 'Spaced review · ORBIT', submit: 'Submit a verified problem · ORBIT', compare: 'ORBIT feature comparison', 'not-found': 'Not found · ORBIT',
   }
   return titles[route.kind] ?? 'ORBIT · Daily math practice'
@@ -87,6 +88,7 @@ export default function App() {
   let page
   switch (route.kind) {
     case 'home': page = <HomePage />; break
+    case 'lab': page = <LabPage />; break
     case 'play': page = <ProblemPage />; break
     case 'calculator': page = <CalculatorPage />; break
     case 'archive': page = <ArchivePage />; break

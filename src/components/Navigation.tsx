@@ -7,6 +7,7 @@ const links = [
   { to: '/', label: 'Today' },
   { to: '/archive', label: 'Archive' },
   { to: '/calculators', label: 'Calculators' },
+  { to: '/lab', label: 'Math Lab' },
   { to: '/techniques', label: 'Techniques' },
   { to: '/review', label: 'Review' },
 ]

@@ -55,3 +55,7 @@ Historical baseline measurements before the expanded daily edition (new results 
 - **Dependency audit:** `npm audit --omit=dev` reports 0 production vulnerabilities. The full development-tool audit still reports 4 moderate findings in Lighthouse CI's transitive tooling; no high or critical findings remain.
 
 Lighthouse 13 also reports an experimental “agentic browsing” category (50/100 for the current build); it is not one of the four project score gates above and is still marked under development by Lighthouse.
+
+## Visual Math Lab
+
+The `/lab/` route includes a real-valued expression plot and numerical tangent, analytic signed integrals with midpoint rectangle sums for three smooth preset functions, Maclaurin polynomials for sine/cosine/exponential, and a rotatable orthographic 3D wireframe of three preset surfaces. It is local-first and lazy-loaded. Sampling is not a formal continuity or differentiability proof; the surface uses SVG wireframes rather than a WebGL renderer.

@@ -94,7 +94,12 @@ for (const tag of techniqueTags) {
   await writeFile(path.join(folder, 'index.html'), html)
 }
 
+const labUrl = ensureSlash(`${rootUrl}lab`)
+const labDescription = 'Interactive local-first mathematics laboratory for tangents, signed integrals, Taylor polynomials and rotatable 3D wireframes.'
+await mkdir(path.join(dist, 'lab'), { recursive: true })
+await writeFile(path.join(dist, 'lab', 'index.html'), staticPage({ title: 'Visual Math Lab · ORBIT', description: labDescription, canonical: labUrl, image: `${site}${base}og/orbit.svg`, schema: { '@context': 'https://schema.org', '@type': 'LearningResource', name: 'ORBIT Visual Math Lab', description: labDescription, isAccessibleForFree: true, url: labUrl }, fallback: `<main><h1>Visual Math Lab</h1><p>${labDescription}</p><a href="${base}">Daily practice</a></main>` }))
 const sitemapUrls = [
+  labUrl,
   `${rootUrl}`,
   `${rootUrl}calculators/`,
   `${rootUrl}archive/`,

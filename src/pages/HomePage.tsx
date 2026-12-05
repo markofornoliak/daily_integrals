@@ -104,6 +104,7 @@ export default function HomePage() {
     <section aria-labelledby="tools-heading">
       <div className="section-heading"><div><span className="eyebrow">OPEN TO EVERYONE</span><h2 id="tools-heading">A good place to start</h2></div></div>
       <div className="quick-modes">
+        <Link to="/lab" className="mode-card"><span className="mode-icon"><Icon name="orbit" size={18} /></span><div><div className="mode-title">Visual Math Lab</div><div className="mode-caption">Explore slopes, areas, Taylor series and 3D surfaces interactively.</div></div></Link>
         <Link to="/calculators" className="mode-card"><span className="mode-icon"><Icon name="calculator" size={18} /></span><div><div className="mode-title">Calculators</div><div className="mode-caption">Differentiate, integrate, estimate limits, simplify, expand.</div></div></Link>
         <Link to="/techniques" className="mode-card"><span className="mode-icon"><Icon name="target" size={18} /></span><div><div className="mode-title">Technique map</div><div className="mode-caption">See what is clicking—and what deserves another look.</div></div></Link>
         <Link to={`/play/${dailySetForDate(previousDay)[0].slug}?mode=archive&day=${previousDay}`} className="mode-card"><span className="mode-icon"><Icon name="calendar" size={18} /></span><div><div className="mode-title">Yesterday’s set</div><div className="mode-caption">Archive practice never changes your daily streak.</div></div></Link>
