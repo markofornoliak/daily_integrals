@@ -5,6 +5,8 @@ import { addDays, dailySetForDate, formatCountdown, formatDay, millisecondsToUtc
 import { Link, useOrbit } from '../lib/navigation'
 import { Icon } from '../components/Icons'
 
+const RING = 2 * Math.PI * 58
+
 export default function HomePage() {
   const { state } = useOrbit()
   const today = utcDateKey()
@@ -33,7 +35,17 @@ export default function HomePage() {
         </div>
       </div>
       <div className="hero-orbit" aria-hidden="true">
-        <span className="orbit-center"><Icon name="orbit" size={33} strokeWidth={1.2} /></span><span className="orbit-point orbit-point-a" /><span className="orbit-point orbit-point-b" />
+        <span className="orbit-ring orbit-ring-c" />
+        <span className="orbit-ring orbit-ring-a"><span className="orbit-point" /></span>
+        <span className="orbit-ring orbit-ring-b"><span className="orbit-point" /></span>
+        <span className="orbit-center">
+          <svg className="hero-ring" viewBox="0 0 132 132">
+            <defs><linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="var(--accent)" /><stop offset="1" stopColor="var(--accent-2)" /></linearGradient></defs>
+            <circle className="hero-ring-track" cx="66" cy="66" r="58" />
+            <circle className="hero-ring-fill" cx="66" cy="66" r="58" strokeDasharray={RING} strokeDashoffset={RING * (1 - dailyCompletedCount / 3)} />
+          </svg>
+          <span className="hero-ring-text"><b>{dailyCompletedCount}/3</b><span>today</span></span>
+        </span>
       </div>
     </section>
 

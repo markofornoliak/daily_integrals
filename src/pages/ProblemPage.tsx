@@ -168,7 +168,7 @@ export default function ProblemPage() {
           <form className="answer-area" onSubmit={submitAnswer}>
             <label className="answer-label" htmlFor="answer-input">{problem.answerLabel}{problem.unit ? ` · include or omit ${problem.unit}` : ''}</label>
             <div className="answer-row"><input id="answer-input" ref={inputRef} className="answer-input" value={answer} onChange={(event) => { setAnswer(event.target.value); setResult(null) }} autoComplete="off" spellCheck={false} aria-describedby="answer-help" placeholder={problem.topic === 'logic' ? 'tautology / not a tautology' : problem.topic === 'limit' || problem.topic === 'engineering' ? 'e.g. 12 or 3/2' : 'e.g. 3*x^2'} /><button className="answer-submit" disabled={checking || result?.correct || timeExpired}>{checking ? 'Checking…' : timeExpired ? 'Time is up' : result?.correct ? 'Verified' : 'Check answer'}<Icon name={result?.correct ? 'check' : 'arrow'} size={15} /></button></div>
-            <span id="answer-help" className="muted" style={{ display: 'block', marginTop: 7, fontSize: 10 }}>Expressions are checked numerically, not by matching how they are typed. {problem.topic === 'integral' || problem.topic === 'differential' ? 'An additive constant is optional.' : ''}</span>
+            <span id="answer-help" className="muted" style={{ display: 'block', marginTop: 9, fontSize: 12.5 }}>Expressions are checked numerically, not by matching how they are typed. {problem.topic === 'integral' || problem.topic === 'differential' ? 'An additive constant is optional.' : ''}</span>
             {problem.topic !== 'logic' && <MathKeyboard value={answer} onChange={(value) => { setAnswer(value); setResult(null) }} inputRef={inputRef} />}
           </form>
 
