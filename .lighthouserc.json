@@ -10,7 +10,7 @@
         "formFactor": "mobile",
         "throttlingMethod": "simulate",
         "screenEmulation": { "mobile": true, "width": 390, "height": 844, "deviceScaleFactor": 1, "disabled": false },
-        "chromeFlags": ["--no-sandbox", "--disable-dev-shm-usage"]
+        "chromeFlags": "--no-sandbox --disable-dev-shm-usage"
       }
     },
     "assert": {
