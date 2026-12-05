@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    { "source": "/play/:path*", "destination": "/index.html" },
+    { "source": "/calculators/:path*", "destination": "/index.html" },
+    { "source": "/calculator/:path*", "destination": "/index.html" },
+    { "source": "/archive/:path*", "destination": "/index.html" },
+    { "source": "/techniques/:path*", "destination": "/index.html" },
+    { "source": "/review/:path*", "destination": "/index.html" },
+    { "source": "/submit/:path*", "destination": "/index.html" },
+    { "source": "/compare/:path*", "destination": "/index.html" }
+  ]
+}

@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Browser and Lighthouse test artifacts
+playwright-report/
+test-results/
+playwright/.cache/
+.lighthouseci/
+lighthouse-report/
+
+# Local settings and secrets
+.config/
+.env
+.env.*
+!.env.example
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.log
