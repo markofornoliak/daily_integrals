@@ -11,6 +11,7 @@ import { recordAttempt } from '../lib/progress'
 import { challengeUrl, downloadShareCard, spoilerFreeShareText } from '../lib/share'
 import { Link, useOrbit } from '../lib/navigation'
 import type { VerificationResult } from '../data/types'
+import { feedbackCopy, nextFeedback } from '../data/feedbackPhrases'
 
 const topicFrom = (value: string | undefined): Topic => ['integral', 'derivative', 'limit', 'differential', 'logic', 'engineering'].includes(value ?? '') ? value as Topic : 'integral'
 
@@ -38,6 +39,9 @@ export default function ProblemPage() {
   const [checking, setChecking] = useState(false)
   const [showSolution, setShowSolution] = useState(false)
   const [hintLevel, setHintLevel] = useState(0)
+  const [hintFeedback, setHintFeedback] = useState('')
+  const [answerFeedback, setAnswerFeedback] = useState('')
+  const [hardFeedback, setHardFeedback] = useState('')
   const [copied, setCopied] = useState(false)
   const [timer, setTimer] = useState(300)
   const [elapsed, setElapsed] = useState(0)
@@ -51,6 +55,9 @@ export default function ProblemPage() {
     setChecking(false)
     setShowSolution(false)
     setHintLevel(0)
+    setHintFeedback('')
+    setAnswerFeedback('')
+    setHardFeedback('')
     setCopied(false)
     setGenerationError('')
     setProblem(null)
@@ -61,6 +68,7 @@ export default function ProblemPage() {
     const existing = routeSlug ? getProblem(routeSlug) : undefined
     const generatedSlug = Boolean(routeSlug?.includes('-family-'))
     if (existing && !generatedSlug) {
+      if (existing.difficulty === 'Hard') setHardFeedback(nextFeedback('hard'))
       setProblem(existing)
       return () => { cancelled = true }
     }
@@ -69,10 +77,14 @@ export default function ProblemPage() {
     const seed = routeSeed ?? (slugSeed ? Number.parseInt(slugSeed, 36) : Math.floor(Date.now() / 137))
     sendWorkerRequest({ kind: 'generate', topic, seed }).then((response) => {
       if (cancelled) return
-      if (response.kind === 'generate') setProblem(response.problem)
+      if (response.kind === 'generate') {
+        if (response.problem.difficulty === 'Hard') setHardFeedback(nextFeedback('hard'))
+        setProblem(response.problem)
+      }
     }).catch((error: unknown) => {
       if (!cancelled) {
         const fallback = generateParametricProblem(topic, seed)
+        if (fallback.difficulty === 'Hard') setHardFeedback(nextFeedback('hard'))
         setProblem(fallback)
         setGenerationError(error instanceof Error ? error.message : 'Generated fallback problem loaded.')
       }
@@ -103,10 +115,12 @@ export default function ProblemPage() {
     setChecking(true)
     const checked = await sendWorkerRequest({ kind: 'verify', problem, answer })
     if (checked.kind !== 'verify') {
+      setAnswerFeedback(feedbackCopy.unavailable)
       setResult({ correct: false, message: 'The calculation worker returned an unexpected result.' })
       setChecking(false)
       return
     }
+    setAnswerFeedback(nextFeedback(checked.result.correct ? 'correct' : 'wrong'))
     setResult(checked.result)
     if (checked.result.correct) setShowSolution(true)
     updateState((current) => recordAttempt(current, { problem, answer, correct: checked.result.correct, elapsedMs: Date.now() - startedAt.current, mode, dateKey: day }))
@@ -160,7 +174,7 @@ export default function ProblemPage() {
     <div className="problem-layout">
       <div>
         <article className="problem-card">
-          <div className="eyebrow">{problem.topic === 'logic' ? 'PROPOSITION' : problem.topic === 'engineering' ? 'APPLIED MATHEMATICS' : 'WORK THE IDEA'}</div>
+          <div className="eyebrow">{problem.difficulty === 'Hard' && hardFeedback ? hardFeedback : problem.topic === 'logic' ? 'PROPOSITION' : problem.topic === 'engineering' ? 'APPLIED MATHEMATICS' : 'WORK THE IDEA'}</div>
           <div className="problem-tags">{problem.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}</div>
           <div className="problem-prompt">{problem.topic === 'logic' ? 'Classify the proposition. Is it true for every possible assignment of its variables?' : problem.topic === 'engineering' ? problem.prompt : problem.topic === 'limit' ? 'Find the two-sided limit. Look for a common structure before substituting.' : problem.topic === 'differential' ? 'Find the general family of functions that satisfies the differential equation.' : problem.topic === 'integral' ? 'Find any antiderivative. Equivalent forms are welcome.' : 'Find the derivative. Equivalent forms are welcome.'}</div>
           <div className="problem-expression" aria-label="Problem expression">{problem.topic === 'logic' ? <code className="logic-expression">{problem.source.replaceAll('&', '∧').replaceAll('|', '∨').replaceAll('!', '¬').replaceAll('<->', '↔').replaceAll('->', '→')}</code> : <RawMath latex={displayExpression(problem)} label={problem.prompt} />}</div>
@@ -172,7 +186,7 @@ export default function ProblemPage() {
             {problem.topic !== 'logic' && <MathKeyboard value={answer} onChange={(value) => { setAnswer(value); setResult(null) }} inputRef={inputRef} />}
           </form>
 
-          {result && <div className={`answer-feedback ${result.correct ? 'feedback-correct' : 'feedback-wrong'}`} role="status" aria-live="polite"><strong>{result.correct ? 'That checks out.' : 'Not quite yet.'}</strong>{result.correct ? `${result.message} ${result.checksPassed ? `${result.checksPassed} numeric checks passed.` : ''}` : <>{result.diagnosis ?? result.message}</>}</div>}
+          {result && <div className={`answer-feedback ${result.correct ? 'feedback-correct' : 'feedback-wrong'}`} role="status" aria-live="polite"><strong>{answerFeedback}</strong>{result.correct ? `${result.message} ${result.checksPassed ? `${result.checksPassed} numeric checks passed.` : ''}` : <>{result.diagnosis ?? result.message}</>}</div>}
           {timeExpired && <div className="answer-feedback feedback-wrong" role="status"><strong>Sprint complete.</strong>Your practice and review queue are saved locally.</div>}
 
           <div className="problem-action-row">
@@ -197,9 +211,9 @@ export default function ProblemPage() {
       </div>
 
       <aside className="learning-card" aria-labelledby="hint-title">
-        <span className="eyebrow eyebrow-accent">THREE-STEP HINT LADDER</span><h3 id="hint-title">A nudge, not a spoiler.</h3><p>Reveal one hint at a time. Your solution stays yours.</p>
+        <span className="eyebrow eyebrow-accent">THREE-STEP HINT LADDER</span><h3 id="hint-title">{feedbackCopy.hintTitle}</h3><p>{hintFeedback || feedbackCopy.hintIntro}</p>
         <div className="hint-list">{problem.hints.map((hint, index) => <div key={hint} className={`hint-button ${hintLevel > index ? 'hint-button-revealed' : ''}`} aria-label={`Hint ${index + 1}${hintLevel > index ? `: ${hint}` : ': locked'}`}><span className="hint-number">{hintLevel > index ? <Icon name="check" size={11} /> : index + 1}</span><span>{hintLevel > index ? hint : 'Reveal this hint'}</span></div>)}</div>
-        {hintLevel < 3 && <button className="button-secondary solution-toggle" type="button" onClick={() => setHintLevel((value) => Math.min(3, value + 1))}>Reveal hint {hintLevel + 1} <Icon name="arrow" size={13} /></button>}
+        {hintLevel < 3 && <button className="button-secondary solution-toggle" type="button" onClick={() => { setHintFeedback(nextFeedback('hint')); setHintLevel((value) => Math.min(3, value + 1)) }}>Reveal hint {hintLevel + 1} <Icon name="arrow" size={13} /></button>}
         {mode === 'daily' && <div className="panel-caption" style={{ marginTop: 16 }}>A miss goes into your private spaced-review queue. No leaderboard, no penalty.</div>}
         {mode === 'timed' && <div className="panel-caption" style={{ marginTop: 16 }}>Elapsed: {Math.floor(elapsed / 1000)} seconds. Timer pauses only when you leave the page.</div>}
         {mode === 'endless' && <div className="panel-caption" style={{ marginTop: 16 }}>This practice mode adjusts around your local {TOPIC_LABELS[problem.topic].toLowerCase()} rating. Your history stays on this device.</div>}

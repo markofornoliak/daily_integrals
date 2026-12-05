@@ -17,7 +17,7 @@ test('a derivative accepts an equivalent expression and reveals checked working'
   await expect(page.getByRole('heading', { name: /power rule, clean and simple/i })).toBeVisible()
   await page.getByLabel('The derivative').fill('2*x')
   await page.getByRole('button', { name: /check answer/i }).click()
-  await expect(page.getByText(/that checks out/i)).toBeVisible()
+  await expect(page.getByText(/^Correct\./)).toBeVisible()
   await expect(page.getByRole('heading', { name: /a checked path through it/i })).toBeVisible()
 })
 

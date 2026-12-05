@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { problems } from '../data/problems'
 import { TOPICS, TOPIC_LABELS, type Topic } from '../data/types'
-import { addDays, dailySetForDate, dailyTopicSetForDate, formatCountdown, formatDay, millisecondsToUtcReset, utcDateKey } from '../lib/date'
+import { feedbackCopy, nextFeedback } from '../data/feedbackPhrases'
+import { addDays, dayDistance, dailySetForDate, dailyTopicSetForDate, formatCountdown, formatDay, millisecondsToUtcReset, utcDateKey } from '../lib/date'
 import { Link, useOrbit } from '../lib/navigation'
 import { Icon } from '../components/Icons'
 
@@ -10,7 +11,7 @@ const SYMBOLS: Record<Topic, string> = { integral: '∫', derivative: 'd/dx', li
 const DESCRIPTIONS: Record<Topic, string> = { integral: 'Recover a function from its rate of change.', derivative: 'Explore motion, slope and sensitivity.', limit: 'Find what happens as a value is approached.', differential: 'Recover solutions from their derivatives.', logic: 'Test propositions and find counterexamples.', engineering: 'Apply mathematics to physical systems.' }
 
 export default function HomePage() {
-  const { state } = useOrbit()
+  const { state, loaded } = useOrbit()
   const today = utcDateKey()
   const daily = dailySetForDate(today)
   const completed = state.dailyCompleted[today] ?? []
@@ -22,6 +23,16 @@ export default function HomePage() {
     return () => window.clearInterval(timer)
   }, [])
   const solvedCount = state.attempts.filter((attempt) => attempt.correct).length
+  // Derive the consecutive correct-answer count from existing saved attempts.
+  let cleanRun = 0
+  for (let i = state.attempts.length - 1; i >= 0 && state.attempts[i]?.correct; i--) cleanRun++
+  const gap = state.streak.lastCompletedDate ? dayDistance(state.streak.lastCompletedDate, today) : 0
+  const streakExpired = state.streak.current > 0 && (gap > 2 || (gap === 2 && state.streak.freezeTokens === 0))
+  const streakEvent = streakExpired ? 'lost' : state.streak.current >= 7 ? 'milestone' : cleanRun > 0 ? 'clean' : null
+  const [streakFeedback, setStreakFeedback] = useState('')
+  useEffect(() => {
+    setStreakFeedback(loaded && streakEvent ? nextFeedback(streakEvent) : '')
+  }, [loaded, streakEvent, cleanRun, state.streak.current, gap])
   const dailyCompletedCount = daily.filter((problem) => completed.includes(problem.id)).length
   const challenge = daily[1] ?? problems[0]!
   const previousDay = addDays(today, -1)
@@ -55,7 +66,7 @@ export default function HomePage() {
 
     <section aria-labelledby="daily-heading">
       <div className="section-heading">
-        <div><span className="eyebrow">{formatDay(today, { weekday: 'long' }).toUpperCase()} · THE DAILY SET</span><h2 id="daily-heading">Today’s orbit</h2><p>Your three core challenges. Complete them to maintain your streak.</p></div>
+        <div><span className="eyebrow">{formatDay(today, { weekday: 'long' }).toUpperCase()} · THE DAILY SET</span><h2 id="daily-heading">Today’s orbit</h2><p>{streakFeedback || feedbackCopy.dailyIntro}</p></div>
         <Link to="/archive" className="text-link">Browse archive <Icon name="arrow" size={14} /></Link>
       </div>
       <div className="daily-grid">
@@ -83,7 +94,7 @@ export default function HomePage() {
     <section className="dashboard-row" aria-label="Your progress and daily reset">
       <div className="dashboard-panel">
         <div className="panel-head"><div><span className="eyebrow">A STEADY PRACTICE</span><h3>Your streak</h3></div><Icon name="flame" size={22} style={{ color: 'var(--accent)' }} /></div>
-        <div className="streak-content"><span className="streak-number">{state.streak.current}</span><div><div className="streak-sub">day{state.streak.current === 1 ? '' : 's'} · best {state.streak.best}</div><div className="freeze-pips" role="img" aria-label={`${state.streak.freezeTokens} streak freezes remaining`}>{Array.from({ length: 3 }, (_, index) => <span key={index} className={`freeze-pip ${index >= state.streak.freezeTokens ? 'freeze-pip-empty' : ''}`} />)}</div><span className="streak-sub">{state.streak.freezeTokens} gentle pause token{state.streak.freezeTokens === 1 ? '' : 's'}</span></div></div>
+        <div className="streak-content"><span className="streak-number">{state.streak.current}</span><div><div className="streak-sub">day{state.streak.current === 1 ? '' : 's'} · best {state.streak.best}</div><div className="freeze-pips" role="img" aria-label={`${state.streak.freezeTokens} streak freezes remaining`}>{Array.from({ length: 3 }, (_, index) => <span key={index} className={`freeze-pip ${index >= state.streak.freezeTokens ? 'freeze-pip-empty' : ''}`} />)}</div><span className="streak-sub">{state.streak.freezeTokens} gentle pause token{state.streak.freezeTokens === 1 ? '' : 's'}</span><div className="streak-sub">{cleanRun} {feedbackCopy.cleanLabel}</div></div></div>
       </div>
       <div className="dashboard-panel">
         <div className="panel-head"><div><span className="eyebrow">SHARED RESET · UTC</span><h3>Next set arrives in</h3></div><Icon name="clock" size={22} style={{ color: 'var(--accent)' }} /></div>
