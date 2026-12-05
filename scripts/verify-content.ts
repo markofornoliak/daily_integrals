@@ -38,6 +38,6 @@ if (errors.length) {
 }
 
 const topicSummary = TOPICS.map((topic) => `${topic}: ${topicCounts.get(topic)}`).join(' · ')
-console.log(`Verified ${problems.length} problems and ${problems.length * 3} solution steps.`)
+console.log(`Verified ${problems.length} problems and ${problems.reduce((sum, problem) => sum + problem.solution.length, 0)} solution steps.`)
 console.log(topicSummary)
 console.log('Each calculus key was checked with deterministic random-point numeric differentiation; limits, truth tables, and engineering values use topic-appropriate verifiers.')

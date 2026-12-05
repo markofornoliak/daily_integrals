@@ -37,15 +37,15 @@ npm run lighthouse
 
 ## Verification contract
 
-`npm run verify:content` checks all 300 seed problems and every attached solution-step claim. Calculus answers are tested by numerical differentiation at deterministic pseudo-random real inputs; limit, truth-table, and engineering problems use topic-specific verification. Runtime answer checking accepts equivalent expression forms numerically. This is a finite numerical verifier, not a formal proof system. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the grammar, sampling model, offline model, and known limitations.
+`npm run verify:content` checks all 318 library problems and every attached solution-step claim. Calculus answers are tested by numerical differentiation at deterministic pseudo-random real inputs; limit, truth-table, and engineering problems use topic-specific verification. Runtime answer checking accepts equivalent expression forms numerically. This is a finite numerical verifier, not a formal proof system. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the grammar, sampling model, offline model, and known limitations.
 
 ## Content and feature honesty
 
-The initial library is 50 generated-template problems per topic, with 17 easy, 17 medium, and 16 hard. Endless play derives parameterized variants and verifies them before display. Calculators intentionally reject unsupported integrals instead of guessing. Head-to-head is a shareable puzzle link, not synchronized multiplayer. Submission auto-check runs locally and exports a review packet; this static repository has no moderation backend. The one-page comparison is in [`docs/COMPARISON.md`](docs/COMPARISON.md) and at `/compare`.
+The library contains 300 original template records (50 per topic) plus 18 method-specific calculus exercises. Since 5 December 2026 the full daily edition has 18 problems, one per topic and difficulty. The original three core challenges still determine the streak; the historical archive before that date retains its original sets. Endless play derives parameterized variants and verifies them before display. Calculators intentionally reject unsupported integrals instead of guessing. Head-to-head is a shareable puzzle link, not synchronized multiplayer. Submission auto-check runs locally and exports a review packet; this static repository has no moderation backend. The one-page comparison is in [`docs/COMPARISON.md`](docs/COMPARISON.md) and at `/compare`.
 
 ## Measured checks
 
-Measured in the latest workspace run against the source tree and lockfile:
+Historical baseline measurements before the expanded daily edition (new results are tracked in GitHub Actions):
 
 - **`npm run check`: passed.** ESLint, TypeScript, all content checks, production build, and bundle budget passed. Content: 300 problems / 900 solution steps verified across six topics.
 - **Vitest: 30/30 passed.** CAS + verifier coverage: 96.23% statements, 91.80% branches, 100% functions, 97.77% lines. Per-file branch coverage is 91.92% for the CAS and 91.46% for the answer verifier (the configured gate is 90%).

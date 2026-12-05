@@ -80,7 +80,7 @@ describe('numeric verification primitives', () => {
     expect(verifyProblem(partial({ topic: 'logic', source: 'p @ q', expected: 'tautology' })).passed).toBe(false)
     expect(verifyProblem(partial({ topic: 'engineering', source: 'not numeric', expected: '4' })).passed).toBe(false)
     expect(verifyProblem(partial({ topic: 'engineering', source: '2+2', expected: 'not numeric' })).passed).toBe(false)
-    expect(problems.length).toBe(300)
+    expect(problems.length).toBeGreaterThanOrEqual(318)
   })
 })
 
