@@ -1,4 +1,5 @@
-import { problems } from '../data/problems'
+import { originalProblems, problems } from '../data/problems'
+import { DIFFICULTIES, TOPICS } from '../data/types'
 import type { Difficulty, Problem, Topic } from '../data/types'
 
 export const DAY_MS = 86_400_000
@@ -26,10 +27,23 @@ function hash(text: string): number {
 export function dailySetForDate(day = utcDateKey()): [Problem, Problem, Problem] {
   const seed = hash(`orbit-daily:${day}`)
   const select = (difficulty: Difficulty, offset: number): Problem => {
-    const candidates = problems.filter((problem) => problem.difficulty === difficulty)
+    const candidates = originalProblems.filter((problem) => problem.difficulty === difficulty)
     return candidates[(seed + offset * 7919) % candidates.length]!
   }
   return [select('Easy', 1), select('Medium', 2), select('Hard', 3)]
+}
+
+// Retain the original three streak challenges and historical IDs.
+export function dailyTopicSetForDate(day = utcDateKey()): Problem[] {
+  const core = dailySetForDate(day)
+  if (day < '2026-12-05') return core
+  return TOPICS.flatMap((topic) => DIFFICULTIES.map((difficulty) => {
+    const existing = core.find((p) => p.topic === topic && p.difficulty === difficulty)
+    if (existing) return existing
+    const candidates = problems.filter((p) => p.topic === topic && p.difficulty === difficulty)
+    const unique = [...new Map(candidates.map((p) => [p.source, p])).values()]
+    return unique[hash(`orbit-topic-v1:${day}:${topic}:${difficulty}`) % unique.length]!
+  }))
 }
 
 const DIFFICULTY_RATING: Record<Difficulty, number> = { Easy: 850, Medium: 1000, Hard: 1150 }

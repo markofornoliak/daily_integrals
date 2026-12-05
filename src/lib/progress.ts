@@ -1,5 +1,5 @@
 import type { Problem, Topic } from '../data/types'
-import { adaptiveProblem, dayDistance, dailySetForDate, expectedRating, utcDateKey } from './date'
+import { adaptiveProblem, dayDistance, dailySetForDate, dailyTopicSetForDate, expectedRating, utcDateKey } from './date'
 import type { AppState, AttemptRecord, PlayMode, ReviewItem } from './storage'
 
 export interface AttemptInput {
@@ -67,7 +67,7 @@ export function recordAttempt(state: AppState, input: AttemptInput): AppState {
   }
   let dailyCompleted = state.dailyCompleted
   let streak = state.streak
-  if (input.mode === 'daily' && input.correct && day === utcDateKey()) {
+  if (input.mode === 'daily' && input.correct && day === utcDateKey() && dailyTopicSetForDate(day).some((problem) => problem.id === input.problem.id)) {
     const completed = [...new Set([...(state.dailyCompleted[day] ?? []), input.problem.id])]
     dailyCompleted = { ...state.dailyCompleted, [day]: completed }
     streak = maybeFinishStreak(state, day, completed)

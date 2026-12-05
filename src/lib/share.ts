@@ -1,10 +1,10 @@
 import type { AppState } from './storage'
 import type { Problem } from '../data/types'
-import { dailySetForDate } from './date'
+import { dailyTopicSetForDate } from './date'
 import { withBasePath } from './basePath'
 
 export function spoilerFreeShareText(state: AppState, day: string): string {
-  const daily = dailySetForDate(day)
+  const daily = dailyTopicSetForDate(day)
   const attempts = state.attempts.filter((attempt) => attempt.mode === 'daily' && attempt.date.startsWith(day))
   const symbols = daily.map((problem) => state.dailyCompleted[day]?.includes(problem.id) ? '🟦' : attempts.some((attempt) => attempt.problemId === problem.id) ? '🟨' : '⬜').join('')
   return `ORBIT · ${day}\n${symbols}\nDaily maths, one small orbit at a time.`

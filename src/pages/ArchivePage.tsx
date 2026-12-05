@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { dailySetForDate, formatDay, utcDateKey } from '../lib/date'
+import { dailyTopicSetForDate, formatDay, utcDateKey } from '../lib/date'
 import { TOPIC_LABELS } from '../data/types'
 import { Link, useOrbit } from '../lib/navigation'
 import { Icon } from '../components/Icons'
@@ -20,7 +20,7 @@ export default function ArchivePage() {
     const date = index - firstOffset + 1
     return date < 1 || date > daysInMonth ? null : `${month}-${String(date).padStart(2, '0')}`
   }), [daysInMonth, firstOffset, month])
-  const selectedSet = dailySetForDate(selected)
+  const selectedSet = dailyTopicSetForDate(selected)
   const selectedCompleted = state.dailyCompleted[selected] ?? []
   const prevMonth = () => {
     const date = new Date(`${month}-01T00:00:00.000Z`)
@@ -56,9 +56,9 @@ export default function ArchivePage() {
       </section>
       <section className="archive-card archive-selected" aria-labelledby="archive-set-title">
         <span className="eyebrow eyebrow-accent">THE SET FOR</span><h3 id="archive-set-title">{formatDay(selected, { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
-        <p>{selected === today ? 'Today’s three-level set.' : 'This date’s reproducible, offline-ready set.'} Play at your own pace; it will not affect your streak.</p>
+        <p>{selected === today ? 'Today’s complete daily edition.' : 'This date’s reproducible, offline-ready set.'} Play at your own pace; it will not affect your streak.</p>
         <div className="archive-set">{selectedSet.map((problem) => <Link key={problem.id} className="archive-problem" to={`/play/${problem.slug}?mode=archive&day=${selected}`}><span><strong>{problem.title}</strong><br /><small>{TOPIC_LABELS[problem.topic]} · {problem.technique}</small></span><span className={`level-pill level-${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span></Link>)}</div>
-        <p style={{ marginTop: 16 }}>{selectedCompleted.length} of 3 recorded complete on this device.</p>
+        <p style={{ marginTop: 16 }}>{selectedSet.filter((p) => selectedCompleted.includes(p.id)).length} of {selectedSet.length} recorded complete on this device.</p>
         <Link to="/" className="text-link">Back to today <Icon name="arrow" size={13} /></Link>
       </section>
     </div>

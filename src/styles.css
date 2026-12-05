@@ -629,3 +629,24 @@ body { font-size: 15px; line-height: 1.5; background-image: radial-gradient(900p
   .problem-expression { min-height: 112px; padding: 20px 10px; }
   .calculator-card, .archive-card, .submit-card { padding: 20px; }
 }
+
+/* Daily expedition — six mathematical disciplines, one consistent editorial system. */
+.expedition-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.expedition-count { white-space:nowrap; color:var(--accent); font-weight:700; font-variant-numeric:tabular-nums; }
+.expedition-card { --field:var(--accent); min-width:0; border:1px solid var(--line); background:var(--paper-raised); padding:22px; border-radius:20px; box-shadow:var(--shadow-sm); position:relative; overflow:hidden; }
+.expedition-card[data-topic="derivative"] { --field: #378875; }
+.expedition-card[data-topic="limit"] { --field: #aa7a36; }
+.expedition-card[data-topic="differential"] { --field: #9870cf; }
+.expedition-card[data-topic="logic"] { --field: #ca657c; }
+.expedition-card[data-topic="engineering"] { --field: #4399b1; }
+.expedition-top { display:flex; justify-content:space-between; align-items:center; }
+.expedition-symbol { display:grid; place-items:center; min-width:76px; height:64px; padding:0 12px; border-radius:14px; background:color-mix(in srgb,var(--field) 12%,var(--paper-raised)); color:var(--ink); font:italic 32px/1 var(--serif); }
+.expedition-card h3 { font:400 25px/1.15 var(--serif); margin:18px 0 7px; letter-spacing:-.03em; }
+.expedition-card p { color:var(--ink-soft); font-size:13px; line-height:1.55; min-height:40px; margin:0 0 16px; }
+.expedition-link { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 0; border-top:1px solid var(--line); text-decoration:none; color:var(--ink); min-height:66px; }
+.expedition-link > span { display:grid; justify-items:start; gap:5px; min-width:0; }
+.expedition-link strong { font-size:13px; font-weight:600; overflow-wrap:anywhere; }
+.expedition-link svg { flex:none; color:var(--accent); }
+.expedition-link:hover strong { text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:1000px) { .expedition-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:600px) { .expedition-grid { grid-template-columns:1fr; gap:12px; } .expedition-card { padding:18px; } .expedition-card p { min-height:0; } }

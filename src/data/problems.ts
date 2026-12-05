@@ -1,3 +1,4 @@
+import { studyProblems } from './studyProblems'
 import { evaluate, parseExpression } from '../cas/ast'
 import { TOPICS, type Difficulty, type Problem, type SolutionStep, type Topic, type VerificationClaim } from './types'
 
@@ -241,7 +242,8 @@ export function makeProblem(topic: Topic, index: number, customId?: string): Pro
   }
 }
 
-export const problems: Problem[] = TOPICS.flatMap((topic) => Array.from({ length: 50 }, (_, index) => makeProblem(topic, index)))
+export const originalProblems: Problem[] = TOPICS.flatMap((topic) => Array.from({ length: 50 }, (_, index) => makeProblem(topic, index)))
+export const problems: Problem[] = [...originalProblems, ...studyProblems]
 
 export function getProblem(idOrSlug: string): Problem | undefined {
   const seeded = problems.find((problem) => problem.id === idOrSlug || problem.slug === idOrSlug)
@@ -292,7 +294,7 @@ export function generateParametricProblem(topic: Topic, seed: number): Problem {
       : { source: `exp(${k}*x)`, expected: `${k}*exp(${k}*x)`, title: 'A generated exponential derivative', prompt: `Differentiate e^(${k}x).`, tags: ['chain rule', 'exponential derivatives', 'generated family'], technique: 'Chain rule', hints: ['The outer exponential is unchanged.', 'Differentiate the exponent.', `Multiply by ${k}.`], family: 'generated-exp' }
     else seedData = { source: `(x + ${a})*sin(${k}*x)`, expected: `sin(${k}*x) + ${k}*(x + ${a})*cos(${k}*x)`, title: 'A generated product-and-chain derivative', prompt: `Differentiate (x + ${a}) sin(${k}x).`, tags: ['product rule', 'chain rule', 'generated family'], technique: 'Product rule + chain rule', hints: ['Use the product rule.', 'Differentiate the sine using the inner slope.', 'Keep both terms.'], family: 'generated-product-chain' }
   } else if (topic === 'limit') {
-    if (base.difficulty === 'Easy') seedData = { source: `x^2 + ${a}*x + ${b}`, expected: String(a * a + a * b + b), point: a, title: 'A generated continuous limit', prompt: `Evaluate lim x→${a} (x² + ${a}x + ${b}).`, tags: ['continuity', 'substitution', 'generated family'], technique: 'Direct substitution', hints: ['The expression is a polynomial.', 'Polynomials are continuous.', 'Substitute x = ' + a + '.'], family: 'generated-limit-poly' }
+    if (base.difficulty === 'Easy') seedData = { source: `x^2 + ${a}*x + ${b}`, expected: String(2 * a * a + b), point: a, title: 'A generated continuous limit', prompt: `Evaluate lim x→${a} (x² + ${a}x + ${b}).`, tags: ['continuity', 'substitution', 'generated family'], technique: 'Direct substitution', hints: ['The expression is a polynomial.', 'Polynomials are continuous.', 'Substitute x = ' + a + '.'], family: 'generated-limit-poly' }
     else if (base.difficulty === 'Medium') seedData = { source: `(x^2 - ${a * a})/(x - ${a})`, expected: String(2 * a), point: a, title: 'A generated removable limit', prompt: `Evaluate lim x→${a} (x² − ${a * a})/(x − ${a}).`, tags: ['factorization', 'removable discontinuity', 'generated family'], technique: 'Factor, cancel, substitute', hints: ['Direct substitution gives 0/0.', 'Factor the difference of squares.', 'Cancel, then substitute.'], family: 'generated-limit-cancel' }
     else seedData = { source: `sin(${k}*x)/x`, expected: String(k), point: 0, title: 'A generated scaled-sine limit', prompt: `Evaluate lim x→0 sin(${k}x)/x.`, tags: ['standard trigonometric limit', 'generated family'], technique: 'Standard sine limit', hints: ['Use the standard sin(u)/u limit.', 'Factor out the inner scale.', `The value is ${k}.`], family: 'generated-limit-sine' }
   } else if (topic === 'logic') seedData = logicSeed(safeSeed % LOGIC_SEEDS.length)

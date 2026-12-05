@@ -6,7 +6,7 @@ import { MathKeyboard } from '../components/MathKeyboard'
 import { MathView, RawMath } from '../components/MathView'
 import { Icon } from '../components/Icons'
 import { sendWorkerRequest } from '../lib/workerClient'
-import { dailySetForDate, formatDay, utcDateKey } from '../lib/date'
+import { dailyTopicSetForDate, formatDay, utcDateKey } from '../lib/date'
 import { recordAttempt } from '../lib/progress'
 import { challengeUrl, downloadShareCard, spoilerFreeShareText } from '../lib/share'
 import { Link, useOrbit } from '../lib/navigation'
@@ -93,8 +93,8 @@ export default function ProblemPage() {
   }, [mode])
 
   const day = route?.day ?? utcDateKey()
-  const daily = useMemo(() => dailySetForDate(day), [day])
-  const completed = state.dailyCompleted[day] ?? []
+  const daily = useMemo(() => dailyTopicSetForDate(day), [day])
+  const completed = (state.dailyCompleted[day] ?? []).filter((id) => daily.some((p) => p.id === id))
   const timeExpired = mode === 'timed' && timer <= 0
 
   const submitAnswer = async (event: FormEvent) => {
@@ -155,7 +155,7 @@ export default function ProblemPage() {
         <div className="problem-meta"><span className={`level-pill level-${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span></div>
       </div>
     </div>
-    <div className="mode-banner"><span>{mode === 'archive' ? 'Archive play is practice only—it never changes your streak.' : mode === 'duel' ? 'Both solvers get the same question. Your results stay on this device.' : mode === 'timed' ? 'A five-minute sprint. Stop whenever you like; no streak pressure.' : mode === 'review' ? 'Revisit a missed idea. A correct review pushes it further into your schedule.' : mode === 'endless' ? `Topic rating ${state.ratings[problem.topic] ?? 1000} · difficulty adjusts as you practice.` : `Daily progress · ${completed.length} of 3 complete`}</span>{mode === 'timed' && <span className="mode-clock" aria-live="off">{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</span>}</div>
+    <div className="mode-banner"><span>{mode === 'archive' ? 'Archive play is practice only—it never changes your streak.' : mode === 'duel' ? 'Both solvers get the same question. Your results stay on this device.' : mode === 'timed' ? 'A five-minute sprint. Stop whenever you like; no streak pressure.' : mode === 'review' ? 'Revisit a missed idea. A correct review pushes it further into your schedule.' : mode === 'endless' ? `Topic rating ${state.ratings[problem.topic] ?? 1000} · difficulty adjusts as you practice.` : `Daily progress · ${completed.length} of ${daily.length} complete`}</span>{mode === 'timed' && <span className="mode-clock" aria-live="off">{String(Math.floor(timer / 60)).padStart(2, '0')}:{String(timer % 60).padStart(2, '0')}</span>}</div>
 
     <div className="problem-layout">
       <div>
@@ -180,7 +180,7 @@ export default function ProblemPage() {
             {mode === 'daily' && result?.correct && !nextProblem && <span className="button-secondary"><Icon name="check" size={14} /> Daily set complete</span>}
             {mode === 'duel' && <button type="button" className="button-secondary" onClick={challenge}><Icon name="share" size={15} /> {copied ? 'Challenge link copied' : 'Share this challenge'}</button>}
             {mode === 'daily' && <button type="button" className="button-secondary" onClick={() => copyText(spoilerFreeShareText(state, day))}><Icon name="share" size={15} /> {copied ? 'Text card copied' : 'Share spoiler-free grid'}</button>}
-            {mode === 'daily' && <button type="button" className="button-secondary" onClick={() => downloadShareCard(day, `${completed.length} / 3 daily puzzles solved`)}><Icon name="download" size={15} /> Download share image</button>}
+            {mode === 'daily' && <button type="button" className="button-secondary" onClick={() => downloadShareCard(day, `${completed.length} / ${daily.length} daily puzzles solved`)}><Icon name="download" size={15} /> Download share image</button>}
             {!showSolution && <button type="button" className="button-quiet" onClick={() => setShowSolution(true)}>Show worked solution</button>}
             {mode === 'archive' && <Link className="button-quiet" to="/archive">Back to archive</Link>}
           </div>

@@ -2,7 +2,7 @@ import { Icon } from '../components/Icons'
 import { Link } from '../lib/navigation'
 
 const rows: [string, string, string, string][] = [
-  ['Daily experience', 'Daily integral, derivative, differential, limit, logic, engineering, and LilyPath puzzles', 'Three UTC-reset puzzles: easy / medium / hard; no hidden navigation', 'ORBIT has a smaller, explicit 3-puzzle daily set; LilyPath is not implemented.'],
+  ['Daily experience', 'Daily integral, derivative, differential, limit, logic, engineering, and LilyPath puzzles', '18 UTC-reset puzzles across six disciplines; three core streak challenges', 'LilyPath and live competition are not implemented.'],
   ['Archive', 'Date archive', 'Offline-ready date calendar with reproducible past sets and local heatmap', 'ORBIT’s archive is generated from seeded content rather than an editorial historical calendar.'],
   ['Streaks', 'Streaks', 'Local streak, up to three earned/starting freeze tokens; archive never counts', 'No account sync or server-side recovery.'],
   ['Calculators', 'Symbolic calculators', 'Free local derivative, selected integral, numeric limit, simplify, expand; verified steps', 'ORBIT’s lightweight CAS has bounded rules; it is not a general-purpose computer algebra system.'],
@@ -15,7 +15,7 @@ const rows: [string, string, string, string][] = [
   ['Share cards', 'Streaks / sharing', 'Spoiler-free text grid and downloadable PNG card', 'Images are generated in-browser; shared score verification is not server-backed.'],
   ['User submissions', 'User-submitted problems', 'Local numeric auto-check plus downloadable JSON review packet', 'A shared moderation queue and human review service need a backend and are not connected.'],
   ['SEO', 'SEO landing pages', 'Build-generated problem and technique pages, canonical URLs, Quiz/LearningResource JSON-LD, sitemap, OG SVGs', 'Static page generation is implemented; search indexing and traffic are not guaranteed.'],
-  ['Problem library', 'Daily puzzle archive', '300 build-time verified problems across 6 topics and 3 difficulty levels; parameterized practice families', 'LilyPath and editorially curated, open-ended content depth remain gaps.'],
+  ['Problem library', 'Daily puzzle archive', '318 library records subject to build-time verification across 6 topics and 3 difficulty levels; parameterized practice families', 'LilyPath and editorially curated, open-ended content depth remain gaps.'],
   ['Performance claims', 'Not specified in the brief', 'Vite code-splitting, worker verification, static-first delivery, CI Lighthouse budget', 'Actual Lighthouse results are reported in README only after a local run; a target is not a measurement.'],
 ]
 

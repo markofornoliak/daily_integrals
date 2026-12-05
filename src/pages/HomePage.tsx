@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react'
 import { problems } from '../data/problems'
-import { TOPIC_LABELS } from '../data/types'
-import { addDays, dailySetForDate, formatCountdown, formatDay, millisecondsToUtcReset, utcDateKey } from '../lib/date'
+import { TOPICS, TOPIC_LABELS, type Topic } from '../data/types'
+import { addDays, dailySetForDate, dailyTopicSetForDate, formatCountdown, formatDay, millisecondsToUtcReset, utcDateKey } from '../lib/date'
 import { Link, useOrbit } from '../lib/navigation'
 import { Icon } from '../components/Icons'
 
 const RING = 2 * Math.PI * 58
+const SYMBOLS: Record<Topic, string> = { integral: '∫', derivative: 'd/dx', limit: 'lim', differential: 'dy/dx', logic: '∀', engineering: 'Σ' }
+const DESCRIPTIONS: Record<Topic, string> = { integral: 'Recover a function from its rate of change.', derivative: 'Explore motion, slope and sensitivity.', limit: 'Find what happens as a value is approached.', differential: 'Recover solutions from their derivatives.', logic: 'Test propositions and find counterexamples.', engineering: 'Apply mathematics to physical systems.' }
 
 export default function HomePage() {
   const { state } = useOrbit()
   const today = utcDateKey()
   const daily = dailySetForDate(today)
   const completed = state.dailyCompleted[today] ?? []
+  const topicSet = dailyTopicSetForDate(today)
+  const topicCompleted = topicSet.filter((p) => completed.includes(p.id)).length
   const [remaining, setRemaining] = useState(millisecondsToUtcReset())
   useEffect(() => {
     const timer = window.setInterval(() => setRemaining(millisecondsToUtcReset()), 1000)
@@ -27,10 +31,10 @@ export default function HomePage() {
       <div className="hero-copy">
         <span className="eyebrow eyebrow-accent"><span className="kicker-dot" /> DAILY PRACTICE · {formatDay(today, { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()}</span>
         <h1 id="home-title">Make a little progress.<br /><em>Every day.</em></h1>
-        <p>Three thoughtfully checked puzzles. A few good minutes with the ideas. No streak pressure, no account wall—just a better relationship with mathematics.</p>
+        <p>Explore six branches of mathematical thinking. Start with the three core challenges, then take on a full daily expedition. No account wall, no locked solutions.</p>
         <div className="hero-meta">
           <span><Icon name="check" size={14} /> {dailyCompletedCount} of 3 today</span>
-          <span><Icon name="book" size={14} /> {problems.length} verified starters</span>
+          <span><Icon name="book" size={14} /> {problems.length} library problems</span>
           <span><Icon name="clock" size={14} /> about 5 minutes</span>
         </div>
       </div>
@@ -51,7 +55,7 @@ export default function HomePage() {
 
     <section aria-labelledby="daily-heading">
       <div className="section-heading">
-        <div><span className="eyebrow">{formatDay(today, { weekday: 'long' }).toUpperCase()} · THE DAILY SET</span><h2 id="daily-heading">Today’s orbit</h2><p>One from each level. All answers checked before they land.</p></div>
+        <div><span className="eyebrow">{formatDay(today, { weekday: 'long' }).toUpperCase()} · THE DAILY SET</span><h2 id="daily-heading">Today’s orbit</h2><p>Your three core challenges. Complete them to maintain your streak.</p></div>
         <Link to="/archive" className="text-link">Browse archive <Icon name="arrow" size={14} /></Link>
       </div>
       <div className="daily-grid">
@@ -65,6 +69,15 @@ export default function HomePage() {
           </Link>
         })}
       </div>
+    </section>
+
+    <section className="topic-expedition" aria-labelledby="expedition-heading">
+      <div className="section-heading"><div><span className="eyebrow eyebrow-accent">THE COMPLETE DAILY EDITION · 06 DISCIPLINES</span><h2 id="expedition-heading">Explore the mathematical universe.</h2><p>Choose your field and level. The entire edition is free, with worked solutions.</p></div><span className="expedition-count">{topicCompleted}/{topicSet.length} solved</span></div>
+      <div className="expedition-grid">{TOPICS.map((topic, index) => {
+        const set = topicSet.filter((p) => p.topic === topic)
+        if (!set.length) return null
+        return <article className="expedition-card" key={topic} data-topic={topic}><div className="expedition-top"><span className="expedition-symbol" aria-hidden="true">{SYMBOLS[topic]}</span><span className="eyebrow">FIELD 0{index + 1}</span></div><h3>{TOPIC_LABELS[topic]}</h3><p>{DESCRIPTIONS[topic]}</p><div className="expedition-links">{set.map((p) => <Link key={p.id} className="expedition-link" to={`/play/${p.slug}?mode=daily`}><span><span className={`level-pill level-${p.difficulty.toLowerCase()}`}>{p.difficulty}</span><strong>{p.title}</strong></span><Icon name={completed.includes(p.id) ? 'check' : 'arrow'} size={15} /></Link>)}</div></article>
+      })}</div>
     </section>
 
     <section className="dashboard-row" aria-label="Your progress and daily reset">
